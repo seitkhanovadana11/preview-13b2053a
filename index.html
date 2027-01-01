@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Черновик</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-content:center;justify-items:center;gap:18px;background:#1C1A18;color:#EBCDB2;font:18px/1.5 system-ui,sans-serif;text-align:center;padding:24px;box-sizing:border-box}i{display:block;width:200px;height:2px;background:#3D3630}i b{display:block;height:2px;width:0;background:#EBCDB2}</style></head>
+<body><div id="t">Загружаю черновик</div><i><b id="b"></b></i><script>
+(async () => {
+  const t = document.getElementById('t'), bar = document.getElementById('b'), ok = /^[\w-]{43}$/;
+  let k = location.hash.slice(1);
+  try { if (ok.test(k)) localStorage.k = k; else k = localStorage.k; } catch (e) {}
+  if (!ok.test(k || '')) { t.textContent = 'Откройте полную ссылку из сообщения'; return; }
+  try {
+    const r = await fetch('d.bin?1798815763711'); if (!r.ok) throw 0;
+    const N = 7229949, buf = new Uint8Array(N), rd = r.body.getReader(); let p = 0;
+    for (;;) { const { done, value } = await rd.read(); if (done) break; buf.set(value, p); p += value.length; bar.style.width = 100 * p / N + '%'; }
+    const raw = Uint8Array.from(atob(k.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+    const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+    const d = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, key, buf.slice(12));
+    const n = new DataView(d).getUint32(0, true), T = new TextDecoder(), L = JSON.parse(T.decode(new Uint8Array(d, 4, n))), U = {}, X = {};
+    for (const [f, m, o, l] of L) { const b = new Uint8Array(d, 4 + n + o, l); if (f === 'index.html' || f === 'style.css') X[f] = T.decode(b); else U[f] = URL.createObjectURL(new Blob([b], { type: m })); }
+    const fix = s => s.replace(/(?:img|video|fonts|lib)\/[\w.-]+\.\w+|main\.js/g, x => U[x] || x);
+    const h = fix(X['index.html']).replace(/<link rel="preload"[^>]*>/, '').replace('<link rel="stylesheet" href="style.css">', () => '<style>' + fix(X['style.css']) + '</style>');
+    document.open(); window.__fix = fix; document.write(h); document.close();
+  } catch (e) { t.textContent = 'Не получилось открыть. Обновите страницу'; }
+})();
+</script></body></html>
